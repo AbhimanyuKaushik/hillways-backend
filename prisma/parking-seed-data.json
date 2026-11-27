@@ -1,0 +1,242 @@
+[
+  {
+    "parkingCode": "DH-P001",
+    "name": "McLeod Ganj",
+    "description": "Parking facility at McLeod Ganj",
+    "address": "McLeod Ganj, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.241722,
+    "longitude": 76.321384,
+    "totalSpaces": 220,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 45.0,
+    "securityRating": 4,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P002",
+    "name": "Dal Lake Dharamshala",
+    "description": "Parking facility at Dal Lake Dharamshala",
+    "address": "Dal Lake Dharamshala, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.253136,
+    "longitude": 76.334989,
+    "totalSpaces": 90,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 30.0,
+    "securityRating": 3,
+    "cctvAvailable": false,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P003",
+    "name": "HPCA Cricket Stadium",
+    "description": "Parking facility at HPCA Cricket Stadium",
+    "address": "HPCA Cricket Stadium, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.196898,
+    "longitude": 76.325691,
+    "totalSpaces": 300,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 60.0,
+    "securityRating": 5,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P004",
+    "name": "Namgyal Monastery",
+    "description": "Parking facility at Namgyal Monastery",
+    "address": "Namgyal Monastery, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.238306,
+    "longitude": 76.323506,
+    "totalSpaces": 75,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 40.0,
+    "securityRating": 5,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P005",
+    "name": "Bhagsu Nag Temple",
+    "description": "Parking facility at Bhagsu Nag Temple",
+    "address": "Bhagsu Nag Temple, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.251021,
+    "longitude": 76.336952,
+    "totalSpaces": 110,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 35.0,
+    "securityRating": 3,
+    "cctvAvailable": false,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P006",
+    "name": "Bhagsu Waterfall",
+    "description": "Parking facility at Bhagsu Waterfall",
+    "address": "Bhagsu Waterfall, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.254478,
+    "longitude": 76.34097,
+    "totalSpaces": 130,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 40.0,
+    "securityRating": 3,
+    "cctvAvailable": false,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P007",
+    "name": "Dharamshala Skyway",
+    "description": "Parking facility at Dharamshala Skyway",
+    "address": "Dharamshala Skyway, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.236985,
+    "longitude": 76.322859,
+    "totalSpaces": 180,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 50.0,
+    "securityRating": 4,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P008",
+    "name": "Triund Base Camp",
+    "description": "Parking facility at Triund Base Camp",
+    "address": "Triund Base Camp, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.255692,
+    "longitude": 76.343954,
+    "totalSpaces": 65,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 25.0,
+    "securityRating": 2,
+    "cctvAvailable": true,
+    "lightingAvailable": false,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P009",
+    "name": "War Memorial",
+    "description": "Parking facility at War Memorial",
+    "address": "War Memorial, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.21403,
+    "longitude": 76.318919,
+    "totalSpaces": 100,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 30.0,
+    "securityRating": 4,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P010",
+    "name": "St. John in the Wilderness",
+    "description": "Parking facility at St. John in the Wilderness",
+    "address": "St. John in the Wilderness, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.243448,
+    "longitude": 76.326625,
+    "totalSpaces": 85,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 35.0,
+    "securityRating": 4,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P011",
+    "name": "Naddi View Point",
+    "description": "Parking facility at Naddi View Point",
+    "address": "Naddi View Point, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.247439,
+    "longitude": 76.34755,
+    "totalSpaces": 120,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 30.0,
+    "securityRating": 3,
+    "cctvAvailable": false,
+    "lightingAvailable": true,
+    "isActive": true
+  },
+  {
+    "parkingCode": "DH-P012",
+    "name": "Tibetan Museum",
+    "description": "Parking facility at Tibetan Museum",
+    "address": "Tibetan Museum, Dharamshala, Himachal Pradesh, India",
+    "latitude": 32.238369,
+    "longitude": 76.323861,
+    "totalSpaces": 70,
+    "vehicleTypes": [
+      "Bike",
+      "Car",
+      "SUV",
+      "Tourist Bus"
+    ],
+    "parkingFeePerHour": 35.0,
+    "securityRating": 4,
+    "cctvAvailable": true,
+    "lightingAvailable": true,
+    "isActive": true
+  }
+]

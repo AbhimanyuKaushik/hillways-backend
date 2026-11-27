@@ -11,7 +11,6 @@ const logAction = async (
   after?: any,
   ipAddress?: string | null,
 ) => {
-  // We fire and forget this usually, or await it in a transaction
   return prisma.auditLog.create({
     data: {
       action,

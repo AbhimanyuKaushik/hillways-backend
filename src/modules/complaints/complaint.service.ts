@@ -13,7 +13,12 @@ const generateReferenceCode = async () => {
   return `CMP-${year}-${paddedCount}`;
 };
 
-const createComplaint = async (citizenId: string, payload: ICreateComplaintPayload) => {
+
+
+const createComplaint = async (
+  citizenId: string,
+  payload: ICreateComplaintPayload,
+) => {
   const category = await prisma.category.findUnique({
     where: { id: payload.categoryId, deletedAt: null },
   });
@@ -23,25 +28,43 @@ const createComplaint = async (citizenId: string, payload: ICreateComplaintPaylo
   }
 
   const referenceCode = await generateReferenceCode();
-  // Calculate SLA deadline
+
   const slaDeadline = new Date();
-  slaDeadline.setHours(slaDeadline.getHours() + category.slaHours);
+  slaDeadline.setHours(
+    slaDeadline.getHours() + category.slaHours,
+  );
 
-  // If category is chargeable, the status stays SUBMITTED but it goes into PENDING_PAYMENT logic
-  // (We'll just set it to SUBMITTED for now, payment webhook will handle the rest)
+  const result = await prisma.$transaction(async (tx) => {
+    const complaint = await tx.complaint.create({
+      data: {
+        ...payload,
+        referenceCode,
+        citizenId,
+        departmentId: category.departmentId,
+        slaDeadline,
+      },
+    });
 
-  const result = await prisma.complaint.create({
-    data: {
-      ...payload,
-      referenceCode,
-      citizenId,
-      departmentId: category.departmentId,
-      slaDeadline,
-    },
+    await tx.hillPointsTransaction.create({
+      data: {
+        userId: citizenId,
+        complaintId: complaint.id,
+        points: 50,
+        purpose: 'COMPLAINT_REPORTED',
+        status: category.isChargeable
+          ? 'PENDING'
+          : 'CREDITED',
+        description: 'HillPoints for reporting a complaint',
+      },
+    });
+
+    return complaint;
   });
 
   return result;
 };
+
+
 
 const getAllComplaints = async (user: { id: string; role: Role }, query: Record<string, any>) => {
   const compQuery = new QueryBuilder(query)
@@ -309,6 +332,144 @@ const getMyAssigned = async (staffId: string) => {
   return assignments.map((a) => a.complaint).filter((c) => c.deletedAt === null);
 };
 
+
+const getStaffStats = async (staffId: string) => {
+  const staff = await prisma.staffProfile.findUnique({
+    where: { userId: staffId },
+  });
+
+  if (!staff) {
+    throw new AppError(404, 'Staff profile not found');
+  }
+
+  // Fetch complaints assigned to this staff member.
+  const assignments = await prisma.assignment.findMany({
+    where: {
+      staffId,
+      complaint: {
+        deletedAt: null,
+      },
+    },
+    include: {
+      complaint: {
+        select: {
+          id: true,
+          status: true,
+          slaDeadline: true,
+          isSlaBreached: true,
+          statusHistories: {
+            where: {
+              toStatus: ComplaintStatus.RESOLVED,
+            },
+            orderBy: {
+              createdAt: 'asc',
+            },
+            take: 1,
+            select: {
+              createdAt: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      assignedAt: 'asc',
+    },
+  });
+
+  // Count each complaint only once, even if it was reassigned.
+  const uniqueComplaints = new Map();
+
+  for (const assignment of assignments) {
+    if (!uniqueComplaints.has(assignment.complaintId)) {
+      uniqueComplaints.set(
+        assignment.complaintId,
+        {
+          ...assignment.complaint,
+          assignedAt: assignment.assignedAt,
+        },
+      );
+    }
+  }
+
+  const complaints = Array.from(uniqueComplaints.values());
+
+  const totalAssigned = complaints.length;
+
+  const pending = complaints.filter(
+    (c) =>
+      c.status === ComplaintStatus.ASSIGNED ||
+      c.status === ComplaintStatus.REOPENED,
+  ).length;
+
+  const inProgress = complaints.filter(
+    (c) => c.status === ComplaintStatus.IN_PROGRESS,
+  ).length;
+
+  const resolved = complaints.filter(
+    (c) => c.status === ComplaintStatus.RESOLVED,
+  ).length;
+
+  const closed = complaints.filter(
+    (c) => c.status === ComplaintStatus.CLOSED,
+  ).length;
+
+  const resolvedComplaints = complaints.filter(
+    (c) =>
+      c.status === ComplaintStatus.RESOLVED ||
+      c.status === ComplaintStatus.CLOSED,
+  );
+
+  const slaMet = resolvedComplaints.filter((c) => {
+    const resolvedAt = c.statusHistories[0]?.createdAt;
+
+    return (
+      resolvedAt &&
+      resolvedAt.getTime() <= c.slaDeadline.getTime()
+    );
+  }).length;
+
+  const slaCompliance = resolvedComplaints.length
+    ? Number(
+        ((slaMet / resolvedComplaints.length) * 100).toFixed(2),
+      )
+    : 0;
+
+  const resolutionTimes = resolvedComplaints
+    .map((c) => {
+      const resolvedAt = c.statusHistories[0]?.createdAt;
+
+      if (!resolvedAt) return null;
+
+      return (
+        resolvedAt.getTime() - c.assignedAt.getTime()
+      ) / (1000 * 60 * 60);
+    })
+    .filter((time): time is number => time !== null && time >= 0);
+
+  const averageResolutionTime = resolutionTimes.length
+    ? Number(
+        (
+          resolutionTimes.reduce((sum, time) => sum + time, 0) /
+          resolutionTimes.length
+        ).toFixed(2),
+      )
+    : 0;
+
+  return {
+    totalAssigned,
+    pending,
+    inProgress,
+    resolved,
+    closed,
+    slaCompliance,
+    slaMet,
+    slaBreached: resolvedComplaints.length - slaMet,
+    averageResolutionTime,
+    averageResolutionTimeUnit: 'hours',
+  };
+};
+
 export const ComplaintService = {
   createComplaint,
   getAllComplaints,
@@ -318,4 +479,6 @@ export const ComplaintService = {
   deleteComplaint,
   searchComplaints,
   getMyAssigned,
+  getStaffStats,
 };
+

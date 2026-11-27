@@ -95,6 +95,18 @@ const getMyAssigned = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const getStaffStats = catchAsync(async (req: Request, res: Response) => {
+  const result = await ComplaintService.getStaffStats(req.user!.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: 'Staff performance statistics retrieved successfully',
+    data: result,
+  });
+});
+
 export const ComplaintController = {
   createComplaint,
   getAllComplaints,
@@ -104,4 +116,5 @@ export const ComplaintController = {
   deleteComplaint,
   searchComplaints,
   getMyAssigned,
+  getStaffStats,
 };

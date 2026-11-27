@@ -53,6 +53,16 @@ enum AuditAction {
   PAYMENT
 }
 
+enum HillPointsStatus {
+  PENDING
+  CREDITED
+  REJECTED
+}
+
+enum HillPointsPurpose {
+  COMPLAINT_REPORTED
+}
+
 model User {
   id           String    @id @default(uuid())
   name         String
@@ -68,17 +78,37 @@ model User {
   updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
 
-  staffProfile    StaffProfile?
-  complaints      Complaint[]     @relation("UserComplaints")
-  refreshTokens   RefreshToken[]
-  notifications   Notification[]
-  payments        Payment[]
-  feedbacks       Feedback[]
-  auditLogs       AuditLog[]      @relation("ActorAuditLogs")
-  statusHistories StatusHistory[] @relation("ChangedByStatusHistory")
-  assignments     Assignment[]    @relation("AssignedByAssignment")
-  assignedTo      Assignment[]    @relation("StaffAssignment")
-  attachments     Attachment[]    @relation("UploadedByAttachment")
+  staffProfile           StaffProfile?
+  complaints             Complaint[]             @relation("UserComplaints")
+  refreshTokens          RefreshToken[]
+  notifications          Notification[]
+  payments               Payment[]
+  feedbacks              Feedback[]
+  auditLogs              AuditLog[]              @relation("ActorAuditLogs")
+  statusHistories        StatusHistory[]         @relation("ChangedByStatusHistory")
+  assignments            Assignment[]            @relation("AssignedByAssignment")
+  assignedTo             Assignment[]            @relation("StaffAssignment")
+  attachments            Attachment[]            @relation("UploadedByAttachment")
+  hillPointsTransactions HillPointsTransaction[]
+}
+
+model HillPointsTransaction {
+  id          String            @id @default(uuid())
+  userId      String
+  complaintId String?
+  points      Int
+  purpose     HillPointsPurpose
+  status      HillPointsStatus  @default(CREDITED)
+  description String?
+  createdAt   DateTime          @default(now())
+
+  user      User       @relation(fields: [userId], references: [id])
+  complaint Complaint? @relation(fields: [complaintId], references: [id])
+
+  // A complaint can receive this reward only once.
+  @@unique([complaintId, purpose])
+  @@index([userId, createdAt])
+  @@index([status])
 }
 
 model RefreshToken {
@@ -157,14 +187,15 @@ model Complaint {
   updatedAt      DateTime        @updatedAt
   deletedAt      DateTime?
 
-  citizen         User            @relation("UserComplaints", fields: [citizenId], references: [id])
-  category        Category        @relation(fields: [categoryId], references: [id])
-  department      Department      @relation(fields: [departmentId], references: [id])
-  attachments     Attachment[]
-  assignments     Assignment[]
-  statusHistories StatusHistory[]
-  feedback        Feedback?
-  payments        Payment[]
+  citizen                User                    @relation("UserComplaints", fields: [citizenId], references: [id])
+  category               Category                @relation(fields: [categoryId], references: [id])
+  department             Department              @relation(fields: [departmentId], references: [id])
+  attachments            Attachment[]
+  assignments            Assignment[]
+  statusHistories        StatusHistory[]
+  feedback               Feedback?
+  payments               Payment[]
+  hillPointsTransactions HillPointsTransaction[]
 
   @@index([departmentId])
   @@index([status])
@@ -269,3 +300,45 @@ model AuditLog {
 
   actor User? @relation("ActorAuditLogs", fields: [actorId], references: [id])
 }
+
+model Parking {
+  id                 String   @id @default(uuid())
+  parkingCode        String   @unique
+  name               String
+  description        String?
+  address            String
+  latitude           Float
+  longitude          Float
+  totalSpaces        Int
+  vehicleTypes       String[]
+  parkingFeePerHour  Float    @default(0)
+  securityRating     Int      @default(1)
+  cctvAvailable      Boolean  @default(false)
+  lightingAvailable  Boolean  @default(false)
+  openingTime        String?
+  closingTime        String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  deletedAt          DateTime?
+
+  predictions        ParkingPrediction[]
+
+  @@index([isActive, deletedAt])
+}
+
+model ParkingPrediction {
+  id                 String   @id @default(uuid())
+  parkingId          String
+  predictedOccupancy Float
+  occupiedSpaces     Int
+  availableSpaces    Int
+  totalSpaces        Int
+  inputData          Json
+  predictedAt        DateTime @default(now())
+
+  parking Parking @relation(fields: [parkingId], references: [id], onDelete: Cascade)
+
+  @@index([parkingId, predictedAt])
+}
+

@@ -35,9 +35,13 @@ export const uploadToCloudinary = async (
       { folder: `cityfix/${folder}` },
       (error, result) => {
         if (error || !result) {
-          reject(new Error('Image upload failed'));
+          console.error('Cloudinary upload failed:', error);
+          reject(error || new Error('Cloudinary returned no upload result'));
         } else {
-          resolve({ secure_url: result.secure_url, public_id: result.public_id });
+          resolve({
+            secure_url: result.secure_url,
+            public_id: result.public_id,
+          });
         }
       },
     );

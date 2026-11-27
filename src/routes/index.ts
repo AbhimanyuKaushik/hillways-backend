@@ -9,9 +9,10 @@ import { NotificationRoutes } from '../modules/notifications/notification.route'
 import { AssignmentRoutes } from '../modules/assignments/assignment.route';
 import { AttachmentRoutes } from '../modules/attachments/attachment.route';
 import { FeedbackRoutes } from '../modules/feedback/feedback.route';
-import { PaymentRoutes } from '../modules/payments/payment.route';
+import { ParkingRoutes } from '../modules/parking/parking.route';
 import { AdminRoutes } from '../modules/admin/admin.route';
 import { PublicRoutes } from '../modules/public/public.route';
+import { RewardsRoutes } from '../modules/rewards/rewards.route';
 
 const router = Router();
 
@@ -57,16 +58,20 @@ const moduleRoutes = [
     route: FeedbackRoutes,
   },
   {
-    path: '/payments',
-    route: PaymentRoutes,
-  },
-  {
     path: '/admin',
     route: AdminRoutes,
   },
   {
     path: '/public',
     route: PublicRoutes,
+  },
+  {
+    path: '/rewards',
+    route: RewardsRoutes,
+  },
+  {
+    path: '/parking',
+    route: ParkingRoutes,
   },
 ];
 

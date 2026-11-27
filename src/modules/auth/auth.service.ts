@@ -174,7 +174,7 @@ const forgotPassword = async (payload: IForgotPasswordPayload) => {
 
   await sendEmail({
     to: user.email,
-    subject: 'Password Reset OTP - CityFix',
+    subject: 'Password Reset OTP - HillWays',
     html: `<p>Your password reset OTP is <strong>${otp}</strong>. It will expire in 10 minutes.</p>`,
   });
 

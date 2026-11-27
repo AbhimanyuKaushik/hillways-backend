@@ -22,6 +22,14 @@ router.get(
   ComplaintController.getMyAssigned
 );
 
+
+router.get(
+  '/stats/staff',
+  authorize(Role.STAFF),
+  ComplaintController.getStaffStats
+);
+
+
 // General routes
 router.post(
   '/',

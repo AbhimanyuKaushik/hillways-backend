@@ -62,6 +62,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().email().optional(),
+
+  ML_API_URL: z.string().url().default('http://localhost:8000'),
 });
 
 const _env = envSchema.safeParse(process.env);

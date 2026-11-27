@@ -1,10 +1,77 @@
+
 import { Role } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { env } from '../src/config/env';
 import { prisma } from '../src/config/db';
 
 dotenv.config();
+
+interface ParkingSeed {
+  parkingCode: string;
+  name: string;
+  description: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  totalSpaces: number;
+  vehicleTypes: string[];
+  parkingFeePerHour: number;
+  securityRating: number;
+  cctvAvailable: boolean;
+  lightingAvailable: boolean;
+  isActive: boolean;
+}
+
+async function seedParkingLocations() {
+  console.log('🅿️ Seeding parking locations...');
+
+  const filePath = resolve(
+    process.cwd(),
+    'prisma/parking-seed-data.json'
+  );
+
+  const parkingData: ParkingSeed[] = JSON.parse(
+    readFileSync(filePath, 'utf-8')
+  );
+
+  for (const parking of parkingData) {
+    await prisma.parking.upsert({
+      where: {
+        parkingCode: parking.parkingCode,
+      },
+
+      update: {
+        name: parking.name,
+        description: parking.description,
+        address: parking.address,
+        latitude: parking.latitude,
+        longitude: parking.longitude,
+        totalSpaces: parking.totalSpaces,
+        vehicleTypes: parking.vehicleTypes,
+        parkingFeePerHour: parking.parkingFeePerHour,
+        securityRating: parking.securityRating,
+        cctvAvailable: parking.cctvAvailable,
+        lightingAvailable: parking.lightingAvailable,
+        isActive: true,
+        deletedAt: null,
+      },
+
+      create: parking,
+    });
+
+    console.log(
+      `   ✅ ${parking.parkingCode} - ${parking.name} (${parking.totalSpaces} spaces)`
+    );
+  }
+
+  console.log(
+    `✅ Successfully seeded ${parkingData.length} parking locations.`
+  );
+}
 
 async function main() {
   console.log('🌱 Starting database seeding...');
@@ -18,7 +85,7 @@ async function main() {
       description: 'Maintains city roads, bridges, and infrastructure.',
     },
   });
-  
+
   await prisma.department.upsert({
     where: { name: 'Sanitation' },
     update: {},
@@ -55,6 +122,7 @@ async function main() {
 
   // 3. Create Admin User
   const adminPassword = await bcrypt.hash(env.ADMIN_PASSWORD, 10);
+
   await prisma.user.upsert({
     where: { email: env.ADMIN_EMAIL },
     update: {},
@@ -69,6 +137,7 @@ async function main() {
 
   // 4. Create Staff User (in Roads & Infrastructure)
   const staffPassword = await bcrypt.hash(env.STAFF_PASSWORD, 10);
+
   const staff = await prisma.user.upsert({
     where: { email: env.STAFF_EMAIL },
     update: {},
@@ -93,6 +162,7 @@ async function main() {
 
   // 5. Create Citizen User
   const citizenPassword = await bcrypt.hash(env.CITIZEN_PASSWORD, 10);
+
   await prisma.user.upsert({
     where: { email: env.CITIZEN_EMAIL },
     update: {},
@@ -103,6 +173,9 @@ async function main() {
       role: Role.CITIZEN,
     },
   });
+
+  // 6. Seed Parking Locations
+  await seedParkingLocations();
 
   console.log('✅ Seeding completed successfully.');
 }
