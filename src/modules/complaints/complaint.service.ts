@@ -470,6 +470,110 @@ const getStaffStats = async (staffId: string) => {
   };
 };
 
+
+const getCitizenStats = async (citizenId: string) => {
+  const where = {
+    citizenId,
+    deletedAt: null,
+  };
+
+  const [
+    totalComplaints,
+    activeCount,
+    resolvedCount,
+    slaBreachedCount,
+    categoryGroups,
+  ] = await Promise.all([
+    prisma.complaint.count({
+      where,
+    }),
+
+    prisma.complaint.count({
+      where: {
+        ...where,
+        status: {
+          in: [
+            ComplaintStatus.ASSIGNED,
+            ComplaintStatus.IN_PROGRESS,
+            ComplaintStatus.REOPENED,
+          ],
+        },
+      },
+    }),
+
+    prisma.complaint.count({
+      where: {
+        ...where,
+        status: {
+          in: [
+            ComplaintStatus.RESOLVED,
+            ComplaintStatus.CLOSED,
+          ],
+        },
+      },
+    }),
+
+    prisma.complaint.count({
+      where: {
+        ...where,
+        isSlaBreached: true,
+      },
+    }),
+
+    prisma.complaint.groupBy({
+      by: ['categoryId'],
+      where,
+      _count: {
+        _all: true,
+      },
+    }),
+  ]);
+
+  const categoryIds = categoryGroups.map(
+    (item) => item.categoryId,
+  );
+
+  const categories = await prisma.category.findMany({
+    where: {
+      id: {
+        in: categoryIds,
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+    },
+  });
+
+  const categoryMap = new Map(
+    categories.map((category) => [
+      category.id,
+      category.name,
+    ]),
+  );
+
+  const complaintsByCategory = categoryGroups.map((item) => ({
+    name: categoryMap.get(item.categoryId) || 'Unknown',
+    value: item._count._all,
+  }));
+
+  const resolutionRate = totalComplaints > 0
+    ? Number(
+        ((resolvedCount / totalComplaints) * 100).toFixed(2),
+      )
+    : 0;
+
+  return {
+    totalComplaints,
+    activeCount,
+    resolvedCount,
+    slaBreachedCount,
+    resolutionRate,
+    complaintsByCategory,
+  };
+};
+
+
 export const ComplaintService = {
   createComplaint,
   getAllComplaints,
@@ -480,5 +584,6 @@ export const ComplaintService = {
   searchComplaints,
   getMyAssigned,
   getStaffStats,
+  getCitizenStats,
 };
 

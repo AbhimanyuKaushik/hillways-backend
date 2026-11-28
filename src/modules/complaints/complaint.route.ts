@@ -29,6 +29,12 @@ router.get(
   ComplaintController.getStaffStats
 );
 
+router.get(
+  "/stats/citizen",
+  authorize(Role.CITIZEN),
+  ComplaintController.getCitizenStats
+);
+
 
 // General routes
 router.post(
