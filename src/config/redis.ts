@@ -1,16 +1,23 @@
+
 import Redis from 'ioredis';
 import { env } from './env';
 
 export const redis = new Redis(env.REDIS_URL, {
   lazyConnect: true,
+  maxRetriesPerRequest: 3,
+  retryStrategy(times) {
+    return Math.min(times * 500, 5000);
+  },
 });
 
 redis.on('error', (err) => {
-  console.error('Redis error:', err);
+  console.error('Redis connection error:', err.message);
 });
 
 redis.on('connect', () => {
-  console.log('✅ Connected to Redis successfully');
+  console.log('Redis connected successfully');
 });
 
-export default redis;
+redis.on('ready', () => {
+  console.log('Redis is ready to accept commands');
+});
