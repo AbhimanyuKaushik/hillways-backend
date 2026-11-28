@@ -3,7 +3,7 @@ import { AppError } from '../../shared/AppError';
 import { Role, AuditAction } from '@prisma/client';
 import { QueryBuilder } from '../../shared/queryBuilder';
 import { AuditLogService } from '../auditLogs/auditLog.service';
-import redis from '../../config/redis';
+import {redis} from '../../config/redis';
 
 const getUsers = async (query: Record<string, any>) => {
   const qb = new QueryBuilder(query).filter(['role', 'isActive']).sort();

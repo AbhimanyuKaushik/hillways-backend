@@ -1,5 +1,5 @@
 import { prisma } from '../../config/db';
-import redis from '../../config/redis';
+import {redis} from '../../config/redis';
 
 const getPublicStats = async () => {
   const cacheKey = 'stats:public';
