@@ -5,6 +5,8 @@ import cookieParser from 'cookie-parser';
 
 const app: Application = express();
 
+app.set('trust proxy', 1);
+
 import { env } from './config/env';
 
 app.use(helmet());
